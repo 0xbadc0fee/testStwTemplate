@@ -1,0 +1,64 @@
+# Main STW Technic Library Documentation {#mainpage}
+
+Simple overview of use/purpose.
+
+### Author
+ STW Technic, LP © 2001-2025
+
+## Description:
+
+An in-depth paragraph about your project and overview of use.
+
+### Setup
+
+* Describe any prerequisites, libraries, OS version, etc., needed before installing program.
+* ex. Windows 10
+
+### Installing
+
+* How/where to download your program
+* Any modifications needed to be made to files/folders
+
+## Example API Usage:
+
+### Customize Public Header(s):
+
+example.h
+```
+example example header changes here
+```
+
+### Implementation:
+
+main.c
+```
+example main here
+```
+
+## Sub Topics
+* @subpage example
+
+
+Any advise for common problems or issues.
+```
+command to run if program contains helper info
+```
+
+## References:
+* ISO Standards
+    * lorem ipsum dolor
+* MISC
+    * lorem ipsum dolor
+
+## Change History
+
+* 0.2
+    * Various bug fixes and optimizations
+    * See [commit change]() or See [release history]()
+* 0.1
+    * Initial Release
+
+## License
+
+This project is licensed under the [NAME HERE] License - see the LICENSE.md file for details
+

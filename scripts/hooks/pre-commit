@@ -1,0 +1,61 @@
+#!/bin/bash
+
+echo "Running clang-format on staged C/C++ files..."
+
+FILES=$(git diff --cached --name-only --diff-filter=ACM | grep -E '\.(c|cpp|h|hpp)$')
+
+if [ -z "$FILES" ]; then
+    echo "No C/C++ files staged."
+    exit 0
+fi
+
+FAIL=0
+COMPILE_FAIL=0
+COMMIT_MESSAGE_FAIL=0
+
+for file in $FILES; do
+    if clang-format -style=file -output-replacements-xml "$file" | grep -q "<replacement "; then 
+        echo "❗ $file is not formatted correctly. Please format the file correctly or run : clang-format -i $file"
+        FAIL=1
+    fi
+	
+	#Check for warnings (dry-run compile with all warnings)
+	if [[ "$file" == *.c ]]; then
+		clang -fsyntax-only  -Wall -Wextra -Wpedantic -Werror "$file"
+		[[ $? -ne 0 ]] && COMPILE_FAIL=1
+	elif [[ "$file" == *.cpp ]]; then
+		clang++ -fsyntax-only -Wall -Wextra -Wpedantic -Werror "$file"
+		[[ $? -ne 0 ]] && COMPILE_FAIL=1
+	fi
+	
+done
+
+#Exract commit message frile path
+COMMIT_MSG_FILE="$1"
+
+#Define Jira ticket pattern
+PATTERN="[A-Z]{2,10}-[0-9]+"
+
+# Read commit message
+MSG=$(cat "$COMMIT_MSG_FILE")
+
+#cHECK FOR jIRA TICKET
+if ! echo "$MSG" | grep -qE "$PATTERN"; then
+	echo "❗ Commit rejected. Commit message must include a jira ticket (E.G., ABC-123)"
+	COMMIT_MESSAGE_FAIL=1
+fi
+
+if [ "$FAIL" -ne 0 ]; then
+    echo "❗ Commit rejected. Run clang-format and try again."
+fi
+
+if [ "$COMPILE_FAIL" -ne 0 ]; then
+    echo "❗ Commit rejected due to Clang warnings or errors."
+fi
+
+if [ "$FAIL" -ne 0 ] || [ "$COMPILE_FAIL" -ne 0 ]|| [ "$COMMIT_MESSAGE_FAIL" -ne 0 ]; then
+    exit 1
+fi
+
+echo "✅ All files pass formatting check."
+exit 0
